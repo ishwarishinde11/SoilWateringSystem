@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251d">
+
+  <title>GreenPulse | Smart Irrigation</title>
+
+  <style>
+    :root {
+      --bg: #f3f7f3;
+      --surface: #ffffff;
+      --green: #176b45;
+      --green-light: #e4f5e9;
+      --dark: #10251d;
+      --muted: #718078;
+      --border: #e4ebe5;
+      --orange: #d97706;
+      --red: #dc4545;
+      --shadow: 0 8px 30px rgba(20, 50, 32, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--dark);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--dark);
+      color: white;
+      padding: 22px 5%;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #24583e;
+      font-size: 25px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: #b9d2c2;
+      font-size: 12px;
+    }
+
+    .connection {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border: 1px solid #3c594a;
+      border-radius: 30px;
+      color: #e4f5e9;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    .dot.online {
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade8070;
+    }
+
+    .dot.offline {
+      background: #fb7185;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 34px 5% 50px;
+    }
+
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .intro h2 {
+      margin: 9px 0 8px;
+      font-size: clamp(26px, 4vw, 37px);
+      letter-spacing: -1.2px;
+    }
+
+    .intro p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .refresh {
+      color: var(--muted);
+      font-size: 12px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 17px 19px;
+      margin-bottom: 24px;
+      background: var(--green-light);
+      border: 1px solid #cdebd5;
+      border-radius: 16px;
+    }
+
+    .status-banner.warning {
+      background: #fff6e8;
+      border-color: #f5dfb5;
+    }
+
+    .status-banner.danger {
+      background: #fff0f0;
+      border-color: #f2cccc;
+    }
+
+    .banner-icon {
+      font-size: 22px;
+    }
+
+    .status-banner h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+    }
+
+    .status-banner p {
+      margin: 0;
+      color: #637267;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .section-title {
+      font-size: 15px;
+      margin: 0 0 15px;
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      padding: 22px;
+      min-width: 0;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      font-size: 21px;
+      background: #eef6f0;
+    }
+
+    .card-value {
+      margin: 19px 0 8px;
+      font-size: clamp(25px, 3vw, 32px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      overflow-wrap: anywhere;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #edf1ee;
+      color: #647269;
+    }
+
+    .pill.good {
+      color: #176b45;
+      background: #e2f5e8;
+    }
+
+    .pill.bad {
+      color: #bd3333;
+      background: #ffebeb;
+    }
+
+    .pill.warn {
+      color: #a85b08;
+      background: #fff0d6;
+    }
+
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 17px;
+      margin-top: 25px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .panel-description {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .ldr-values {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .ldr-box {
+      background: #f6f8f6;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 17px;
+      min-width: 0;
+    }
+
+    .ldr-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .ldr-box strong {
+      font-size: 26px;
+      overflow-wrap: anywhere;
+    }
+
+    .ldr-box small {
+      display: block;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .comparison {
+      margin-top: 16px;
+      border-radius: 12px;
+      background: #edf6ef;
+      padding: 14px;
+      color: #285c3c;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .logic-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .logic-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logic-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .logic-icon {
+      font-size: 19px;
+    }
+
+    .logic-item strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .logic-item p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 10px 0;
+      color: #87938b;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        padding: 18px 5%;
+      }
+
+      main {
+        padding-top: 25px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 19px;
+      }
+
+      .panel {
+        padding: 19px;
+      }
+
+      .ldr-values {
+        gap: 9px;
+      }
+
+      .ldr-box {
+        padding: 12px;
+      }
+
+      .ldr-box strong {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🌱</div>
+        <div>
+          <h1>GreenPulse</h1>
+          <p>SMART IRRIGATION SYSTEM</p>
+        </div>
+      </div>
+
+      <div class="connection">
+        <span id="connectionDot" class="dot"></span>
+        <span id="connectionText">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Monitoring dashboard</div>
+        <h2>Your garden, intelligently monitored.</h2>
+        <p>
+          Live soil, temperature, tank and motor monitoring
+          powered by your Arduino.
+        </p>
+      </div>
+
+      <div class="refresh">
+        <span>●</span>
+        Auto-refresh: 1 second
+        <br>
+        Last update: <span id="lastUpdate">Waiting...</span>
+      </div>
+    </section>
+
+    <section id="statusBanner" class="status-banner">
+      <div id="bannerIcon" class="banner-icon">⏳</div>
+      <div>
+        <h3 id="bannerTitle">Connecting to Arduino</h3>
+        <p id="bannerMessage">
+          Waiting for live sensor readings from the backend.
+        </p>
+      </div>
+    </section>
+
+    <h3 class="section-title">Live sensor readings</h3>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-top">
+          <span class="card-label">Soil sensor</span>
+          <div class="card-icon">🌿</div>
+        </div>
+        <div id="soilValue" class="card-value">--</div>
+        <div id="soilStatus" class="card-sub">
+          Raw analog reading · 0–1023
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="card-label">Temperature</span>
+          <div class="card-icon">🌡️</div>
+        </div>
+        <div id="tempValue" class="card-value">--</div>
+        <div id="tempStatus" class="card-sub">
+          Temperature sensor reading
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="card-label">Water tank</span>
+          <div class="card-icon">💧</div>
+        </div>
+        <div id="tankValue" class="card-value">--</div>
+        <span id="tankStatus" class="pill">Waiting for data</span>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="card-label">Motor status</span>
+          <div class="card-icon">⚙️</div>
+        </div>
+        <div id="motorValue" class="card-value">--</div>
+        <span id="motorStatus" class="pill">Waiting for data</span>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="card-label">LDR sensor (Y)</span>
+          <div class="card-icon">🔆</div>
+        </div>
+        <div id="ldrValue" class="card-value">--</div>
+        <div class="card-sub">
+          Current light-sensor raw reading
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="card-label">Safety monitoring</span>
+          <div class="card-icon">🛡️</div>
+        </div>
+        <div id="safetyValue" class="card-value">--</div>
+        <span id="safetyStatus" class="pill">Waiting for data</span>
+      </article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel">
+        <h3>Tank beam detection</h3>
+        <p class="panel-description">
+          The Arduino compares the clear-beam reference X
+          against the current LDR reading Y.
+        </p>
+
+        <div class="ldr-values">
+          <div class="ldr-box">
+            <span>Reference value (X)</span>
+            <strong id="ldrReference">--</strong>
+            <small>Calibrated while the beam is clear</small>
+          </div>
+
+          <div class="ldr-box">
+            <span>Detection threshold</span>
+            <strong id="ldrThreshold">--</strong>
+            <small>Tank-full threshold = X minus the configured margin</small>
+          </div>
+        </div>
+
+        <div id="comparison" class="comparison">
+          Waiting for LDR readings.
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3>System operation</h3>
+        <p class="panel-description">
+          Automatic control rules configured in the Arduino.
+        </p>
+
+        <div class="logic-list">
+          <div class="logic-item">
+            <span class="logic-icon">🌱</span>
+            <div>
+              <strong>Soil-based motor control</strong>
+              <p>
+                Starts at soil raw ≥ 600 and stops at
+                soil raw ≤ 500.
+              </p>
+            </div>
+          </div>
+
+          <div class="logic-item">
+            <span class="logic-icon">💧</span>
+            <div>
+              <strong>Tank-full protection</strong>
+              <p>
+                A blocked beam triggers the buzzer and
+                stops the motor.
+              </p>
+            </div>
+          </div>
+
+          <div class="logic-item">
+            <span class="logic-icon">🌡️</span>
+            <div>
+              <strong>Temperature protection</strong>
+              <p>
+                Stops the motor at 50°C or higher.
+              </p>
+            </div>
+          </div>
+
+          <div class="logic-item">
+            <span class="logic-icon">🔌</span>
+            <div>
+              <strong>Live communication</strong>
+              <p>
+                Flask receives serial JSON and updates
+                this dashboard automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      GreenPulse · Smart Irrigation Monitoring
+      <br>
+      Sensor readings are raw hardware measurements, not calibrated
+      percentages of soil moisture.
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const $ = (id) => document.getElementById(id);
+
+    let requestInProgress = false;
+
+    function setText(id, value) {
+      $(id).textContent = value;
+    }
+
+    function setPill(id, text, type) {
+      const element = $(id);
+      element.textContent = text;
+      element.className = "pill" + (type ? " " + type : "");
+    }
+
+    function setBanner(type, icon, title, message) {
+      const banner = $("statusBanner");
+      banner.className = "status-banner";
+
+      if (type) {
+        banner.classList.add(type);
+      }
+
+      setText("bannerIcon", icon);
+      setText("bannerTitle", title);
+      setText("bannerMessage", message);
+    }
+
+    function setConnection(connected) {
+      $("connectionDot").className =
+        "dot " + (connected ? "online" : "offline");
+
+      setText(
+        "connectionText",
+        connected ? "Arduino Connected" : "Arduino Offline"
+      );
+    }
+
+    function clearSensorValues() {
+      [
+        "soilValue",
+        "tempValue",
+        "tankValue",
+        "motorValue",
+        "ldrValue",
+        "safetyValue",
+        "ldrReference",
+        "ldrThreshold"
+      ].forEach((id) => setText(id, "--"));
+
+      setText("soilStatus", "No current sensor data");
+      setText("tempStatus", "No current sensor data");
+
+      setPill("tankStatus", "Unavailable", "");
+      setPill("motorStatus", "Unavailable", "");
+      setPill("safetyStatus", "Unavailable", "");
+
+      setText("comparison", "Waiting for live LDR readings.");
+    }
+
+    function showOffline(message) {
+      setConnection(false);
+      clearSensorValues();
+
+      setBanner(
+        "danger",
+        "🔌",
+        "Connection unavailable",
+        message || "Waiting for fresh Arduino data."
+      );
+    }
+
+    function updateDashboard(data) {
+      if (!data.connected) {
+        showOffline(data.error);
+        return;
+      }
+
+      // Reject incomplete or invalid payloads rather than
+      // displaying misleading readings.
+      const numericFields = [
+        "soil_raw",
+        "temperature_c",
+        "ldr_raw",
+        "ldr_reference",
+        "ldr_threshold"
+      ];
+
+      const invalidNumbers = numericFields.some((key) =>
+        typeof data[key] !== "number" ||
+        !Number.isFinite(data[key])
+      );
+
+      const invalidBooleans = [
+        "tank_full",
+        "over_temperature",
+        "pump_on"
+      ].some((key) => typeof data[key] !== "boolean");
+
+      if (invalidNumbers || invalidBooleans) {
+        showOffline("Backend returned incomplete sensor data.");
+        return;
+      }
+
+      setConnection(true);
+
+      setText("lastUpdate", new Date().toLocaleTimeString());
+
+      // Soil sensor
+      setText("soilValue", data.soil_raw);
+      setText(
+        "soilStatus",
+        data.soil_raw >= 600
+          ? "Dry threshold reached"
+          : data.soil_raw <= 500
+            ? "Wet threshold reached"
+            : "Between start and stop thresholds"
+      );
+
+      // Temperature
+      setText(
+        "tempValue",
+        data.temperature_c.toFixed(1) + " °C"
+      );
+
+      setText(
+        "tempStatus",
+        data.over_temperature
+          ? "Temperature safety cutoff active"
+          : "Below the configured safety limit"
+      );
+
+      // Tank
+      setText(
+        "tankValue",
+        data.tank_full ? "FULL" : "NOT FULL"
+      );
+
+      setPill(
+        "tankStatus",
+        data.tank_full ? "Tank full" : "Tank not full",
+        data.tank_full ? "bad" : "good"
+      );
+
+      // Motor
+      setText("motorValue", data.pump_on ? "ON" : "OFF");
+
+      setPill(
+        "motorStatus",
+        data.pump_on ? "Motor running" : "Motor stopped",
+        data.pump_on ? "good" : ""
+      );
+
+      // LDR
+      setText("ldrValue", data.ldr_raw);
+      setText("ldrReference", data.ldr_reference);
+      setText("ldrThreshold", data.ldr_threshold);
+
+      setText(
+        "comparison",
+        "Current Y = " + data.ldr_raw +
+        " · Reference X = " + data.ldr_reference +
+        " · Threshold = " + data.ldr_threshold +
+        ". " +
+        (
+          data.tank_full
+            ? "The beam is detected as blocked."
+            : "The beam is not currently detected as blocked."
+        )
+      );
+
+      // Safety state
+      const safetyActive =
+        data.over_temperature || data.tank_full;
+
+      setText(
+        "safetyValue",
+        safetyActive ? "ACTIVE" : "NORMAL"
+      );
+
+      setPill(
+        "safetyStatus",
+        data.over_temperature
+          ? "Temperature cutoff"
+          : data.tank_full
+            ? "Tank-full cutoff"
+            : "No safety cutoff",
+        safetyActive ? "warn" : "good"
+      );
+
+      // Overall status banner
+      if (data.over_temperature) {
+        setBanner(
+          "danger",
+          "🌡️",
+          "Temperature safety cutoff",
+          "The motor should be OFF because the temperature limit was reached."
+        );
+      } else if (data.tank_full) {
+        setBanner(
+          "warning",
+          "💧",
+          "Tank full detected",
+          "The LDR reading is below its detection threshold. The buzzer should be ON and the motor OFF."
+        );
+      } else if (data.pump_on) {
+        setBanner(
+          "",
+          "🌱",
+          "Irrigation motor running",
+          "The soil sensor is requesting irrigation. The motor is ON."
+        );
+      } else {
+        setBanner(
+          "",
+          "✅",
+          "System operating normally",
+          "Tank is not full, temperature cutoff is inactive, and the motor is OFF."
+        );
+      }
+    }
+
+    async function updateDashboardFromBackend() {
+      if (requestInProgress) {
+        return;
+      }
+
+      requestInProgress = true;
+
+      try {
+        const response = await fetch("/api/status", {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        updateDashboard(data);
+
+      } catch (error) {
+        showOffline(
+          "Cannot retrieve live data from the backend. " +
+          error.message
+        );
+
+      } finally {
+        requestInProgress = false;
+      }
+    }
+
+    // Initial update and automatic polling.
+    updateDashboardFromBackend();
+    setInterval(updateDashboardFromBackend, 1000);
+  </script>
+</body>
+</html>
